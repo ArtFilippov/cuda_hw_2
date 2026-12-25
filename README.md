@@ -23,6 +23,15 @@ make cuda
 
 По умолчанию: `L_SIZE=384`, `ITMAX=100`, `maxeps=0.01`.
 
+Размер и число итераций можно задать при сборке:
+
+```bash
+make -B omp L_SIZE=128 ITMAX=20
+make -B cuda L_SIZE=256 ITMAX=50 CPU_CHECKED=1
+```
+
+`-B` пересобирает программу с новыми параметрами без отдельного `make clean`.
+
 ## Сравнение с CPU
 
 ```bash

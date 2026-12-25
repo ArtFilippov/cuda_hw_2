@@ -80,12 +80,46 @@ double loop_cpu(int L, double A[L][L][L], double maxeps, int maxit) {
 }
 
 double loop_omp(int L, double A[L][L][L], double maxeps, int maxit) {
-    /* TODO: implement the OpenMP version and return the final eps. */
-    (void) L;
-    (void) A;
-    (void) maxeps;
-    (void) maxit;
-    return NAN;
+    double eps = 0;
+    for (int it = 1; it <= maxit; it++) {
+        eps = 0;
+
+        #pragma omp parallel for collapse(3)
+        for (int i = 1; i < L - 1; i++) {
+            for (int j = 1; j < L - 1; j++) {
+                for (int k = 1; k < L - 1; k++) {
+                    A[i][j][k] = (A[i - 1][j][k] + A[i + 1][j][k]) / 2;
+                }
+            }
+        }
+
+        #pragma omp parallel for collapse(3)
+        for (int i = 1; i < L - 1; i++) {
+            for (int j = 1; j < L - 1; j++) {
+                for (int k = 1; k < L - 1; k++) {
+                    A[i][j][k] = (A[i][j - 1][k] + A[i][j + 1][k]) / 2;
+                }
+            }
+        }
+
+        #pragma omp parallel for collapse(3) reduction(max: eps)
+        for (int i = 1; i < L - 1; i++) {
+            for (int j = 1; j < L - 1; j++) {
+                for (int k = 1; k < L - 1; k++) {
+                    double tmp1 = (A[i][j][k - 1] + A[i][j][k + 1]) / 2;
+                    double tmp2 = fabs(A[i][j][k] - tmp1);
+                    eps = Max(eps, tmp2);
+                    A[i][j][k] = tmp1;
+                }
+            }
+        }
+
+        printf(" IT = %4i   EPS = %14.7E\n", it, eps);
+        if (eps < maxeps) {
+            break;
+        }
+    }
+    return eps;
 }
 
 double loop_cuda(int L, double *hA, double maxeps, int maxit, int check_a);
