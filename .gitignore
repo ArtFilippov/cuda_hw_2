@@ -1,0 +1,9 @@
+/profiles/
+/adi3d
+/adi3d_cpu
+/adi3d_omp
+/adi3d_cuda
+/adi3d_cpu_checked
+/adi3d_omp_checked
+/adi3d_cuda_checked
+/*.o
