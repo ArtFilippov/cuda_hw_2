@@ -9,10 +9,10 @@
 #define Max(a, b) ((a) > (b) ? (a) : (b))
 
 #ifndef L_SIZE
-#define L_SIZE 384
+#define L_SIZE 900
 #endif
 #ifndef ITMAX
-#define ITMAX 100
+#define ITMAX 10
 #endif
 
 #if !defined(CPU) && !defined(OMP) && !defined(CUDA)
@@ -80,20 +80,24 @@ double loop_cpu(int L, double A[L][L][L], double maxeps, int maxit) {
 }
 
 double loop_omp(int L, double A[L][L][L], double maxeps, int maxit) {
+    int num_procs = omp_get_num_procs();
+    printf(" Omp num procs            = %4d\n", num_procs);
+    omp_set_num_threads(num_procs);
+    
     double eps = 0;
     for (int it = 1; it <= maxit; it++) {
         eps = 0;
 
-        #pragma omp parallel for collapse(3)
-        for (int i = 1; i < L - 1; i++) {
-            for (int j = 1; j < L - 1; j++) {
+        #pragma omp parallel for
+        for (int j = 1; j < L - 1; j++) {
+            for (int i = 1; i < L - 1; i++) {
                 for (int k = 1; k < L - 1; k++) {
                     A[i][j][k] = (A[i - 1][j][k] + A[i + 1][j][k]) / 2;
                 }
             }
         }
 
-        #pragma omp parallel for collapse(3)
+        #pragma omp parallel for
         for (int i = 1; i < L - 1; i++) {
             for (int j = 1; j < L - 1; j++) {
                 for (int k = 1; k < L - 1; k++) {
@@ -102,7 +106,7 @@ double loop_omp(int L, double A[L][L][L], double maxeps, int maxit) {
             }
         }
 
-        #pragma omp parallel for collapse(3) reduction(max: eps)
+        #pragma omp parallel for collapse(2) reduction(max: eps)
         for (int i = 1; i < L - 1; i++) {
             for (int j = 1; j < L - 1; j++) {
                 for (int k = 1; k < L - 1; k++) {
